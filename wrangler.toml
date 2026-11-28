@@ -1,6 +1,6 @@
-name = "ai-deck"
+name = "coneta-slide"
 compatibility_date = "2026-11-28"
-pages_build_output_dir = "."
 
-[vars]
-APP_NAME = "AI Deck"
+[assets]
+directory = "."
+binding = "ASSETS"
