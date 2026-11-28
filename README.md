@@ -1,1 +1,1 @@
-# Coneta-slide
+# Cometa-slide
