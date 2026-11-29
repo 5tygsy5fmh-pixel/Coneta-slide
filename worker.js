@@ -63,6 +63,15 @@ async function handleOvh(request, env) {
     );
   }
 
+  const model = body.model || "gpt-oss-20b";
+
+  const payload = {
+    model,
+    messages: body.messages,
+    temperature: typeof body.temperature === "number" ? body.temperature : 0.2,
+    max_tokens: 4000
+  };
+
   try {
     const response = await fetch(
       "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
@@ -72,21 +81,24 @@ async function handleOvh(request, env) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`
         },
-        body: JSON.stringify({
-          model: body.model || "gpt-oss-20b",
-          temperature: body.temperature ?? 0.3,
-          response_format: body.response_format || {
-            type: "json_object"
-          },
-          messages: body.messages
-        })
+        body: JSON.stringify(payload)
       }
     );
 
     const text = await response.text();
 
+    if (!response.ok) {
+      return Response.json(
+        {
+          error: `OVHcloud ${model}: HTTP ${response.status}`,
+          details: text
+        },
+        { status: response.status }
+      );
+    }
+
     return new Response(text, {
-      status: response.status,
+      status: 200,
       headers: {
         "Content-Type": "application/json",
         "Access-Control-Allow-Origin": "*",
@@ -97,8 +109,7 @@ async function handleOvh(request, env) {
   } catch (error) {
     return Response.json(
       {
-        error: "Не удалось подключиться к OVHcloud AI Endpoints",
-        details: error.message
+        error: `Не удалось подключиться к OVHcloud: ${error.message}`
       },
       { status: 502 }
     );
