@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Deck — премиальные презентации</title>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #07070b;
+      --panel: #101018;
+      --panel-2: #16161f;
+      --text: #f5f5f7;
+      --muted: #9a9aa8;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+      --danger: #ff5c7a;
+      --border: rgba(255,255,255,.08);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(124,92,255,.18), transparent 40%),
+        radial-gradient(circle at 85% 5%, rgba(0,212,255,.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -.02em;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .badge {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(32px, 6vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -.04em;
+    }
+
+    .hero p {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 640px;
+    }
+
+    .card {
+      background: rgba(16,16,24,.86);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(18px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    textarea,
+    select,
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    textarea:focus,
+    select:focus,
+    input:focus {
+      border-color: rgba(124,92,255,.65);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    input[type="range"] {
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      height: 28px;
+      margin: 0;
+      appearance: none;
+      background: transparent;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      margin-top: -8px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--accent);
+      cursor: pointer;
+    }
+
+    .slide-count {
+      flex: 0 0 auto;
+      min-width: 92px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .file-box {
+      border: 1px dashed rgba(255,255,255,.18);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .file-box:hover {
+      border-color: rgba(124,92,255,.65);
+      color: var(--text);
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .attachment {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .attachment button {
+      border: 0;
+      background: transparent;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    button {
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .primary {
+      flex: 1 1 240px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .primary:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .ghost:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(124,92,255,.1);
+      border: 1px solid rgba(124,92,255,.25);
+      color: #d9d3ff;
+      display: none;
+      word-break: break-word;
+    }
+
+    .status.error {
+      background: rgba(255,92,122,.1);
+      border-color: rgba(255,92,122,.3);
+      color: #ffd7de;
+    }
+
+    .status.visible {
+      display: block;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-right: 9px;
+      border: 2px solid rgba(255,255,255,.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .deck {
+      margin-top: 40px;
+      display: none;
+    }
+
+    .deck.visible {
+      display: block;
+    }
+
+    .deck-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .deck-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+    }
+
+    .slides {
+      display: grid;
+      gap: 20px;
+    }
+
+    .slide {
+      background: #fff;
+      color: #101018;
+      border-radius: 18px;
+      padding: 42px;
+      min-height: 420px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+
+    .slide h2 {
+      margin: 0 0 20px;
+      font-size: 34px;
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+
+    .slide p {
+      color: #4b4b57;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .slide ul {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .slide li {
+      margin-bottom: 12px;
+      color: #33333d;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(135deg, #171429, #101828);
+      color: #fff;
+    }
+
+    .cover h2 {
+      font-size: 48px;
+      max-width: 760px;
+    }
+
+    .cover p {
+      color: rgba(255,255,255,.72);
+      font-size: 20px;
+    }
+
+    .statement {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #f4f1ff, #eafaff);
+    }
+
+    .statement h2 {
+      font-size: 44px;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    @media (max-width: 680px) {
+      .columns {
+        grid-template-columns: 1fr;
+      }
+
+      .slide {
+        padding: 26px;
+        min-height: auto;
+      }
+
+      .slide h2 {
+        font-size: 26px;
+      }
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      padding: 18px;
+      border-radius: 16px;
+      background: #f5f4ff;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 30px;
+      color: var(--accent);
+    }
+
+    .quote {
+      background: #101018;
+      color: #fff;
+      display: flex;
+      align-items: center;
+    }
+
+    .quote h2 {
+      color: #fff;
+      font-size: 32px;
+    }
+
+    .quote p {
+      color: rgba(255,255,255,.7);
+    }
+
+    .timeline,
+    .process {
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-item,
+    .process-item {
+      padding: 16px 18px;
+      border-left: 4px solid var(--accent);
+      background: #f7f7fb;
+      border-radius: 10px;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .comparison > div {
+      padding: 18px;
+      border-radius: 16px;
+      background: #f5f5f8;
+    }
+
+    .closing {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(135deg, #101828, #171429);
+      color: #fff;
+    }
+
+    .closing h2,
+    .closing p {
+      color: #fff;
+    }
+
+    footer {
+      margin-top: 60px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="logo">
+        <div class="logo-mark">✦</div>
+        <span>AI Deck</span>
+      </div>
+      <div class="badge">Powered by OVHcloud AI</div>
+    </header>
+
+    <section class="hero">
+      <h1>Презентации, которые выглядят дорого</h1>
+      <p>Введите тему, прикрепите материалы, выберите стиль и аудиторию. Текст создаёт OVHcloud AI, а визуалы генерируются кодом.</p>
+    </section>
+
+    <section class="card">
+      <div class="form-grid">
+        <div class="full">
+          <label for="topic">Тема презентации</label>
+          <textarea id="topic" placeholder="Например: стратегия запуска SaaS-продукта в 2027 году"></textarea>
+        </div>
+
+        <div>
+          <label for="audience">Аудитория</label>
+          <select id="audience">
+            <option value="инвесторы">Инвесторы</option>
+            <option value="руководство">Руководство</option>
+            <option value="клиенты">Клиенты</option>
+            <option value="команда">Команда</option>
+            <option value="студенты">Студенты</option>
+            <option value="широкая аудитория">Широкая аудитория</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="style">Стиль</label>
+          <select id="style">
+            <option value="премиальный минимализм">Премиальный минимализм</option>
+            <option value="деловой">Деловой</option>
+            <option value="технологичный">Технологичный</option>
+            <option value="креативный">Креативный</option>
+            <option value="академический">Академический</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label for="slideCount">Количество слайдов</label>
+          <div class="slider-row">
+            <input type="range" id="slideCount" min="5" max="50" value="10">
+            <div class="slide-count" id="slideCountValue">10</div>
+          </div>
+        </div>
+
+        <div class="full">
+          <label>Материалы и файлы</label>
+          <label class="file-box" for="files">
+            Перетащите файлы сюда или нажмите, чтобы выбрать
+            <input class="file-input" type="file" id="files" multiple>
+          </label>
+          <div class="attachments" id="attachments"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="generate">Сгенерировать презентацию</button>
+        <button class="ghost" id="downloadPptx" disabled>Скачать PPTX</button>
+        <button class="ghost" id="printPdf" disabled>Сохранить в PDF</button>
+      </div>
+
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="deck" id="deck">
+      <div class="deck-head">
+        <div class="deck-title" id="deckTitle">Презентация</div>
+        <div class="badge" id="deckMeta"></div>
+      </div>
+      <div class="slides" id="slides"></div>
+    </section>
+
+    <footer>
+      AI Deck · презентации создаются искусственным интеллектом
+    </footer>
+  </div>
+
+  <script>
+    const ovhProxyUrl = "/api/ovh";
+    const model = "gpt-oss-20b";
+
+    const topicInput = document.getElementById("topic");
+    const audienceInput = document.getElementById("audience");
+    const styleInput = document.getElementById("style");
+    const slideCountInput = document.getElementById("slideCount");
+    const slideCountValue = document.getElementById("slideCountValue");
+    const fileInput = document.getElementById("files");
+    const attachmentsBox = document.getElementById("attachments");
+    const generateButton = document.getElementById("generate");
+    const downloadButton = document.getElementById("downloadPptx");
+    const printButton = document.getElementById("printPdf");
+    const statusBox = document.getElementById("status");
+    const deck = document.getElementById("deck");
+    const deckTitle = document.getElementById("deckTitle");
+    const deckMeta = document.getElementById("deckMeta");
+    const slidesBox = document.getElementById("slides");
+
+    let attachments = [];
+    let currentDeck = null;
+    let generating = false;
+
+    slideCountInput.addEventListener("input", () => {
+      slideCountValue.textContent = slideCountInput.value;
+    });
+
+    fileInput.addEventListener("change", () => {
+      for (const file of fileInput.files) {
+        attachments.push({
+          name: file.name,
+          size: file.size,
+          type: file.type || "файл"
+        });
+      }
+
+      fileInput.value = "";
+      renderAttachments();
+    });
+
+    function renderAttachments() {
+      attachmentsBox.innerHTML = "";
+
+      attachments.forEach((file, index) => {
+        const item = document.createElement("div");
+        item.className = "attachment";
+
+        const name = document.createElement("span");
+        name.textContent = `${file.name} · ${formatSize(file.size)}`;
+
+        const remove = document.createElement("button");
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Удалить файл");
+        remove.addEventListener("click", () => {
+          attachments.splice(index, 1);
+          renderAttachments();
+        });
+
+        item.append(name, remove);
+        attachmentsBox.appendChild(item);
+      });
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function setStatus(message, isError = false, loading = false) {
+      statusBox.className = `status visible${isError ? " error" : ""}`;
+      statusBox.innerHTML = `${loading ? '<span class="spinner"></span>' : ""}${escapeHtml(message)}`;
+    }
+
+    function hideStatus() {
+      statusBox.className = "status";
+      statusBox.innerHTML = "";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function callOvhWithRetry(payload) {
+      const maxAttempts = 30;
+      const waitSeconds = 60;
+
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const response = await fetch(ovhProxyUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.ok) {
+            return await response.json();
+          }
+
+          if (response.status === 429 || response.status >= 500) {
+            setStatus(
+              `OVHcloud занят или лимит временно исчерпан. Ждём ${waitSeconds} секунд. Попытка ${attempt} из ${maxAttempts}.`,
+              false,
+              true
+            );
+
+            await sleep(waitSeconds * 1000);
+            continue;
+          }
+
+          let errorData = {};
+
+          try {
+            errorData = await response.json();
+          } catch {
+            errorData = {};
+          }
+
+          throw new Error(
+            errorData.error || `OVHcloud вернул HTTP ${response.status}`
+          );
+        } catch (error) {
+          if (attempt === maxAttempts) {
+            throw error;
+          }
+
+          setStatus(
+            `Временная ошибка соединения. Ждём ${waitSeconds} секунд. Попытка ${attempt} из ${maxAttempts}.`,
+            false,
+            true
+          );
+
+          await sleep(waitSeconds * 1000);
+        }
+      }
+
+      throw new Error("OVHcloud не ответил после нескольких попыток. Попробуйте позже.");
+    }
+
+    function buildPrompt() {
+      const topic = topicInput.value.trim();
+      const audience = audienceInput.value;
+      const style = styleInput.value;
+      const count = Number(slideCountInput.value);
+
+      const files = attachments.length
+        ? `\n\nПользователь прикрепил материалы:\n${attachments
+            .map(file => `- ${file.name} (${file.type}, ${formatSize(file.size)})`)
+            .join("\n")}`
+        : "";
+
+      return `Создай профессиональную презентацию на тему: "${topic}".
+
+Аудитория: ${audience}.
+Стиль: ${style}.
+Количество слайдов: строго ${count}.
+
+Правила:
+- Не добавляй пояснений вне JSON.
+- Верни только валидный JSON без markdown и без текста вокруг.
+- Каждый слайд должен быть содержательным, конкретным и полезным.
+- Не повторяй одну и ту же мысль в разных слайдах.
+- Используй только эти layout: cover, statement, bullets, two-column, metrics, quote, timeline, comparison, process, closing.
+- Первый слайд должен быть layout "cover".
+- Последний слайд должен быть layout "closing".
+
+Формат JSON:
+{
+  "title": "Короткое название презентации",
+  "slides": [
+    {
+      "layout": "cover",
+      "title": "Заголовок",
+      "subtitle": "Подзаголовок",
+      "bullets": [],
+      "left": {},
+      "right": {},
+      "metrics": [],
+      "quote": "",
+      "author": "",
+      "items": [],
+      "columns": []
+    }
+  ]
+}${files}`;
+    }
+
+    function extractJson(text) {
+      const cleaned = String(text || "")
+        .replace(/```json/gi, "")
+        .replace(/```/g, "")
+        .trim();
+
+      const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+
+      if (start === -1 || end === -1) {
+        throw new Error("AI не вернул JSON. Попробуйте сгенерировать ещё раз.");
+      }
+
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+
+    function normalizeDeck(data, requestedCount) {
+      const slides = Array.isArray(data.slides) ? data.slides : [];
+
+      if (!slides.length) {
+        throw new Error("AI не создал слайды. Попробуйте ещё раз.");
+      }
+
+      return {
+        title: data.title || topicInput.value.trim() || "Презентация",
+        slides: slides.slice(0, requestedCount)
+      };
+    }
+
+    function renderDeck(deckData) {
+      currentDeck = deckData;
+
+      deckTitle.textContent = deckData.title;
+      deckMeta.textContent = `${deckData.slides.length} слайдов`;
+
+      slidesBox.innerHTML = "";
+
+      deckData.slides.forEach(slide => {
+        const element = document.createElement("article");
+        element.className = `slide ${slide.layout || "bullets"}`;
+
+        const title = document.createElement("h2");
+        title.textContent = slide.title || "";
+        element.appendChild(title);
+
+        if (slide.subtitle) {
+          const subtitle = document.createElement("p");
+          subtitle.textContent = slide.subtitle;
+          element.appendChild(subtitle);
+        }
+
+        if (slide.layout === "bullets" && Array.isArray(slide.bullets)) {
+          const list = document.createElement("ul");
+          slide.bullets.forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            list.appendChild(li);
+          });
+          element.appendChild(list);
+        }
+
+        if (slide.layout === "two-column") {
+          const columns = document.createElement("div");
+          columns.className = "columns";
+
+          ["left", "right"].forEach(side => {
+            const column = document.createElement("div");
+            const columnData = slide[side] || {};
+
+            if (columnData.title) {
+              const heading = document.createElement("h3");
+              heading.textContent = columnData.title;
+              column.appendChild(heading);
+            }
+
+            if (Array.isArray(columnData.bullets)) {
+              const list = document.createElement("ul");
+              columnData.bullets.forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = item;
+                list.appendChild(li);
+              });
+              column.appendChild(list);
+            }
+
+            columns.appendChild(column);
+          });
+
+          element.appendChild(columns);
+        }
+
+        if (slide.layout === "metrics" && Array.isArray(slide.metrics)) {
+          const metrics = document.createElement("div");
+          metrics.className = "metrics";
+
+          slide.metrics.forEach(metric => {
+            const item = document.createElement("div");
+            item.className = "metric";
+
+            const value = document.createElement("strong");
+            value.textContent = metric.value || "";
+
+            const label = document.createElement("span");
+            label.textContent = metric.label || "";
+
+            item.append(value, label);
+            metrics.appendChild(item);
+          });
+
+          element.appendChild(metrics);
+        }
+
+        if (slide.layout === "quote") {
+          const quote = document.createElement("p");
+          quote.textContent = slide.quote || slide.subtitle || "";
+          element.appendChild(quote);
+
+          if (slide.author) {
+            const author = document.createElement("p");
+            author.textContent = `— ${slide.author}`;
+            element.appendChild(author);
+          }
+        }
+
+        if ((slide.layout === "timeline" || slide.layout === "process") && Array.isArray(slide.items)) {
+          const wrapper = document.createElement("div");
+          wrapper.className = slide.layout;
+
+          slide.items.forEach(item => {
+            const row = document.createElement("div");
+            row.className = `${slide.layout}-item`;
+
+            const heading = document.createElement("strong");
+            heading.textContent = item.title || item.step || "";
+
+            const text = document.createElement("p");
+            text.textContent = item.description || item.text || "";
+
+            row.append(heading, text);
+            wrapper.appendChild(row);
+          });
+
+          element.appendChild(wrapper);
+        }
+
+        if (slide.layout === "comparison" && Array.isArray(slide.columns)) {
+          const comparison = document.createElement("div");
+          comparison.className = "comparison";
+
+          slide.columns.forEach(column => {
+            const box = document.createElement("div");
+
+            const heading = document.createElement("h3");
+            heading.textContent = column.title || "";
+
+            const list = document.createElement("ul");
+            (column.bullets || []).forEach(item => {
+              const li = document.createElement("li");
+              li.textContent = item;
+              list.appendChild(li);
+            });
+
+            box.append(heading, list);
+            comparison.appendChild(box);
+          });
+
+          element.appendChild(comparison);
+        }
+
+        slidesBox.appendChild(element);
+      });
+
+      deck.classList.add("visible");
+      downloadButton.disabled = false;
+      printButton.disabled = false;
+      deck.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function generatePresentation() {
+      if (generating) return;
+
+      const topic = topicInput.value.trim();
+
+      if (!topic) {
+        setStatus("Введите тему презентации.", true);
+        return;
+      }
+
+      generating = true;
+      generateButton.disabled = true;
+      downloadButton.disabled = true;
+      printButton.disabled = true;
+      deck.classList.remove("visible");
+
+      const requestedCount = Number(slideCountInput.value);
+
+      try {
+        setStatus("AI анализирует тему и создаёт структуру презентации…", false, true);
+
+        const response = await callOvhWithRetry({
+          model,
+          messages: [
+            {
+              role: "system",
+              content: "Ты — профессиональный дизайнер и автор бизнес-презентаций. Отвечай только валидным JSON."
+            },
+            {
+              role: "user",
+              content: buildPrompt()
+            }
+          ],
+          temperature: 0.3
+        });
+
+        const content = response?.choices?.[0]?.message?.content;
+
+        if (!content) {
+          throw new Error("OVHcloud вернул пустой ответ.");
+        }
+
+        const parsed = extractJson(content);
+        const normalized = normalizeDeck(parsed, requestedCount);
+
+        setStatus("Презентация готова.", false, false);
+        renderDeck(normalized);
+      } catch (error) {
+        setStatus(error.message || "Не удалось создать презентацию.", true);
+      } finally {
+        generating = false;
+        generateButton.disabled = false;
+      }
+    }
+
+    function exportPptx() {
+      if (!currentDeck) return;
+
+      const pptx = new PptxGenJS();
+      pptx.layout = "LAYOUT_16x9";
+
+      currentDeck.slides.forEach(slide => {
+        const page = pptx.addSlide();
+        page.background = { color: "FFFFFF" };
+
+        page.addText(slide.title || "", {
+          x: 0.6,
+          y: 0.6,
+          w: 8.8,
+          fontSize: slide.layout === "cover" ? 34 : 26,
+          bold: true,
+          color: "101018"
+        });
+
+        const text = [
+          slide.subtitle,
+          ...(slide.bullets || []),
+          slide.quote,
+          slide.author ? `— ${slide.author}` : "",
+          ...(slide.items || []).map(item => `${item.title || item.step || ""}: ${item.description || item.text || ""}`),
+          ...(slide.metrics || []).map(metric => `${metric.value || ""} ${metric.label || ""}`)
+        ].filter(Boolean).join("\n");
+
+        if (text) {
+          page.addText(text, {
+            x: 0.6,
+            y: 1.7,
+            w: 8.8,
+            h: 3.8,
+            fontSize: 15,
+            color: "33333D",
+            valign: "top"
+          });
+        }
+      });
+
+      pptx.writeFile({ fileName: `${currentDeck.title || "presentation"}.pptx` });
+    }
+
+    function printPdf() {
+      if (!currentDeck) return;
+      window.print();
+    }
+
+    generateButton.addEventListener("click", generatePresentation);
+    downloadButton.addEventListener("click", exportPptx);
+    printButton.addEventListener("click", printPdf);
+  </script>
+</body>
+</html>
